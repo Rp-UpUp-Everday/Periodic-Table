@@ -883,7 +883,7 @@ function openElement(z) {
     return "<span>" + ["K","L","M","N","O","P","Q"][i] + " 层：" + n2 + "</span>";
   }).join("") + "</div></div>");
 
-  html.push('<div class="card"><h3>电子排布式与轨道表示式</h3><p class="sub">' + cfgHTML(e.cfg) + "　（先按能层 n 由小到大书写，故 3d 在 4s 之前；实际填充按 n+l 由小到大，4s 先于 3d）</p>");
+  html.push('<div class="card"><h3>电子排布式与轨道表示式</h3><p class="sub">' + cfgHTML(e.cfg));
   html.push('<div class="obox-wrap">' + orbitalBoxes(e) + "</div>");
   html.push('<p class="note">每个方框代表一条轨道，↑↓ 为自旋相反的一对电子；同一能级先以单电子平行占据各轨道（洪特规则），再成对填充。</p>');
   html.push("</div>");
