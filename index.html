@@ -2,7 +2,7 @@
 <html lang="zh-CN" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>元素周期表 · Periodic Table</title>
 <meta name="description" content="交互式化学元素周期表：118 种元素的周期、族、区、电子排布式、电子层轨道图，以及相对原子质量、外观、放射性等性质。">
 <meta name="theme-color" content="#f3f5fb" media="(prefers-color-scheme: light)">
@@ -248,10 +248,47 @@ body{
 
 .hint{margin:14px 2px 0;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .mobile-tip{display:none;margin:0 0 8px 4px;font-size:11px;color:var(--muted)}
+.mobile-tip b{font-weight:600;color:var(--text-2);font-variant-numeric:tabular-nums}
 .hint kbd{
   font-family:var(--mono);font-size:10.5px;padding:2px 6px;border-radius:6px;
   background:var(--panel);border:1px solid var(--line);border-bottom-width:2px;color:var(--text-2);
 }
+
+/* ============ 视图切换 ============ */
+.seg{display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--panel-2);border:1px solid var(--line)}
+.seg-btn{
+  appearance:none;border:0;cursor:pointer;border-radius:999px;
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 12px;background:transparent;color:var(--muted);
+  font-family:var(--font);font-size:12px;font-weight:600;letter-spacing:.02em;
+  transition:color .25s,background .25s,box-shadow .25s;
+}
+.seg-btn svg{width:14px;height:14px;flex:0 0 14px}
+.seg-btn[aria-pressed="true"]{color:var(--text);background:var(--panel);box-shadow:var(--shadow-sm)}
+
+/* ============ 列表视图 ============ */
+.list-view{margin:14px 0 0}
+.list-group{margin-bottom:16px}
+.list-head{display:flex;align-items:center;gap:8px;margin:0 2px 8px;font-size:12px;font-weight:700;color:var(--text-2)}
+.list-head .dot{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px color-mix(in oklab,var(--c) 18%,transparent)}
+.list-head small{font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+.rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:7px}
+.row{
+  display:grid;grid-template-columns:32px 42px 1fr auto;align-items:center;gap:8px;
+  padding:9px 12px;border-radius:13px;cursor:pointer;text-align:left;
+  font-family:var(--font);color:var(--text);
+  border:1px solid color-mix(in oklab,var(--c) 30%,var(--line));
+  background:linear-gradient(160deg,color-mix(in oklab,var(--c) var(--cell-a),var(--panel)) 0%,color-mix(in oklab,var(--c) var(--cell-b),var(--panel)) 100%);
+  transition:transform .25s cubic-bezier(.22,1,.36,1),border-color .25s,box-shadow .25s,opacity .3s;
+}
+.row:hover,.row:focus-visible{transform:translateY(-2px);outline:none;box-shadow:var(--shadow-sm);border-color:color-mix(in oklab,var(--c) 62%,transparent)}
+.row:active{transform:scale(.985)}
+.row .rz{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.row .rsym{font-size:16px;font-weight:800;color:color-mix(in oklab,var(--c) 70%,var(--ink-mix))}
+.row .rname{display:flex;flex-direction:column;gap:1px;font-size:12.5px;font-weight:600;line-height:1.2;min-width:0}
+.row .rname i{font-style:normal;font-size:10.5px;font-weight:400;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .rmass{font-size:11px;color:var(--text-2);font-variant-numeric:tabular-nums}
+.row.dim{opacity:.18}
 
 /* ============ 详情弹窗 ============ */
 .modal{
@@ -428,26 +465,55 @@ body{
   .d-cols{grid-template-columns:1fr}
   .d-sym{width:68px;height:68px;flex-basis:68px;border-radius:18px;font-size:26px}
   .d-title h2{font-size:19px}
-  .d-head{padding:16px 54px 16px 16px;gap:12px 14px}
+  .d-head{padding:16px 56px 16px 16px;gap:12px 14px}
   .d-tag{display:none}
   .cat-inline{display:inline}
-  .d-body{padding:16px 16px 20px}
+  .d-body{padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
   .stats{grid-template-columns:1fr 1fr;gap:8px}
   .stat{padding:9px 10px}
   .stat .v{font-size:13px}
   .brand p{display:none}
-  .mobile-tip{display:block}
+  .mobile-tip{display:flex;justify-content:space-between;gap:10px;align-items:center}
   .hint{font-size:11px}
   .legend{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
   .legend::-webkit-scrollbar{display:none}
+
+  /* 手机端：详情改为底部抽屉 */
+  .modal{padding:0;place-items:end stretch}
+  .panel{
+    width:100%;max-width:none;max-height:92vh;
+    border-radius:24px 24px 0 0;border-bottom:0;
+    transform:translateY(48px);
+  }
+  .panel::before{
+    content:"";position:sticky;top:0;z-index:3;display:block;
+    width:44px;height:4px;margin:8px auto 0;border-radius:99px;
+    background:var(--line-2);
+  }
+  .modal.open .panel{transform:none}
+  .d-close{top:12px;right:12px;width:40px;height:40px}
+  .bohr{max-width:340px;margin-left:auto;margin-right:auto}
+  .obox-wrap{overflow-x:auto}
 }
 @media (max-width:520px){
-  .search input{width:96px}
-  .topbar-in{gap:10px;padding:12px 16px}
-  .brand{gap:10px}
-  .logo{width:40px;height:40px;flex-basis:40px;border-radius:12px;font-size:14px}
+  .topbar-in{gap:8px;padding:10px 14px}
+  .brand{gap:8px;flex:0 0 auto}
+  .logo{width:36px;height:36px;flex-basis:36px;border-radius:11px;font-size:13px}
+  .brand h1{font-size:15px;overflow:hidden;text-overflow:ellipsis}
+  .seg{padding:2px;flex:0 0 auto}
+  .seg-btn{padding:6px 7px}
+  .seg-btn span{display:none}
+  .search{flex:1 1 auto;min-width:96px;padding:0 10px;gap:6px;height:38px}
+  .search input{width:100%;min-width:0;font-size:12.5px}
+  .icon-btn{width:36px;height:36px;flex:0 0 36px}
   .legend{gap:6px}
   .chip{padding:5px 10px 5px 8px;font-size:11px}
+  .rows{grid-template-columns:1fr}
+  .d-head{padding:14px 52px 14px 14px}
+  .d-sym{width:58px;height:58px;flex-basis:58px;border-radius:16px;font-size:22px}
+  .d-title h2{font-size:18px}
+  .d-title h2 em{font-size:12px}
+  .d-title p{font-size:11.5px;gap:4px 8px}
 }
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
@@ -468,6 +534,16 @@ body{
     </div>
   </div>
   <div class="tools">
+    <div class="seg" role="group" aria-label="切换视图">
+      <button class="seg-btn" data-view="table" aria-pressed="true" aria-label="表格视图" title="表格视图">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M3.5 9.5h17M9.5 3.5v17M15 9.5v11"/></svg>
+        <span>表格</span>
+      </button>
+      <button class="seg-btn" data-view="list" aria-pressed="false" aria-label="列表视图" title="列表视图">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4.5 6.5h15M4.5 12h15M4.5 17.5h15"/></svg>
+        <span>列表</span>
+      </button>
+    </div>
     <label class="search">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
       <input id="q" type="search" placeholder="搜索：Fe / 铁 / 26" autocomplete="off" spellcheck="false">
@@ -483,11 +559,13 @@ body{
 <div class="wrap">
   <div class="legend" id="legend"></div>
 
-  <p class="mobile-tip">← 左右滑动查看完整周期表 →</p>
+  <p class="mobile-tip"><span>← 左右滑动查看完整周期表 →</span><b id="scrollNote"></b></p>
 
-  <section class="board-wrap">
+  <section class="board-wrap" id="boardWrap">
     <div class="board" id="board"></div>
   </section>
+
+  <section class="list-view" id="listView" hidden></section>
 
   <p class="hint">
     <span>点击任一元素查看周期、族、区、电子排布式与电子轨道图</span>
@@ -816,17 +894,116 @@ function buildLegend() {
 }
 
 /* ============ 筛选 ============ */
+function matches(e, q) {
+  return !q || e.sym.toLowerCase().indexOf(q) === 0 || e.cn.indexOf(q) > -1 ||
+    e.en.toLowerCase().indexOf(q) === 0 || String(e.z) === q;
+}
+
 function applyFilter() {
   var q = query.trim().toLowerCase();
   ELEMENTS.forEach(function (e) {
+    var hit = matches(e, q) && (activeCats.size === 0 || activeCats.has(e.cat));
     var node = board.querySelector('.cell[data-z="' + e.z + '"]');
-    if (!node) return;
-    var hitQ = !q || e.sym.toLowerCase().indexOf(q) === 0 || e.cn.indexOf(q) > -1 ||
-      e.en.toLowerCase().indexOf(q) === 0 || String(e.z) === q;
-    var hitC = activeCats.size === 0 || activeCats.has(e.cat);
-    node.classList.toggle("dim", !(hitQ && hitC));
+    if (node) node.classList.toggle("dim", !hit);
+    var row = listView.querySelector('.row[data-z="' + e.z + '"]');
+    if (row) row.classList.toggle("dim", !hit);
+  });
+  listView.querySelectorAll(".list-group").forEach(function (g) {
+    g.style.display = g.querySelector(".row:not(.dim)") ? "" : "none";
   });
 }
+
+/* ============ 列表视图 ============ */
+var listView = document.getElementById("listView");
+var boardWrap = document.getElementById("boardWrap");
+var scrollNote = document.getElementById("scrollNote");
+var segBtns = document.querySelectorAll(".seg-btn");
+var currentView = "table";
+
+function buildList() {
+  var html = [];
+  Object.keys(CATS).forEach(function (k) {
+    var items = ELEMENTS.filter(function (e) { return e.cat === k; });
+    if (!items.length) return;
+    html.push('<div class="list-group" data-cat="' + k + '" style="--c:' + CATS[k].color + '">');
+    html.push('<div class="list-head"><span class="dot"></span>' + CATS[k].label +
+      ' <small>' + items.length + ' 种</small></div><div class="rows">');
+    items.forEach(function (e) {
+      html.push('<button class="row" data-z="' + e.z + '" style="--c:' + CATS[e.cat].color + '">' +
+        '<span class="rz">' + e.z + '</span>' +
+        '<span class="rsym">' + e.sym + '</span>' +
+        '<span class="rname">' + e.cn + '<i>' + e.en + '</i></span>' +
+        '<span class="rmass">' + e.mass + '</span></button>');
+    });
+    html.push("</div></div>");
+  });
+  listView.innerHTML = html.join("");
+}
+
+/* 横向滚动的两端渐隐 */
+function applyFade(el) {
+  var max = el.scrollWidth - el.clientWidth;
+  if (max <= 2) {
+    el.style.maskImage = "none";
+    el.style.webkitMaskImage = "none";
+    return 0;
+  }
+  var l = el.scrollLeft, fl = l > 2 ? 26 : 0, fr = max - l > 2 ? 26 : 0;
+  var m = "linear-gradient(to right,transparent 0,#000 " + fl + "px,#000 calc(100% - " + fr + "px),transparent 100%)";
+  el.style.maskImage = m;
+  el.style.webkitMaskImage = m;
+  return max;
+}
+
+/* 表格视图的滑动提示与两端渐隐 */
+function updateScrollUI() {
+  applyFade(legend);
+  if (currentView !== "table") return;
+  var max = applyFade(boardWrap);
+
+  if (!scrollNote) return;
+  if (max <= 2) { scrollNote.textContent = ""; return; }
+  var wr = boardWrap.getBoundingClientRect(), gs = [];
+  board.querySelectorAll(".cell[data-z]").forEach(function (c) {
+    var b = c.getBoundingClientRect();
+    if (b.left >= wr.left - 2 && b.right <= wr.right + 2) gs.push(BY_Z[+c.dataset.z].group);
+  });
+  gs = gs.filter(function (g) { return g > 0; });
+  scrollNote.textContent = gs.length ? "第 " + Math.min.apply(null, gs) + "–" + Math.max.apply(null, gs) + " 族" : "";
+}
+
+function setView(v) {
+  currentView = v;
+  segBtns.forEach(function (b) {
+    b.setAttribute("aria-pressed", String(b.dataset.view === v));
+  });
+  var tip = document.querySelector(".mobile-tip");
+  var hint = document.querySelector(".hint");
+  boardWrap.style.display = v === "table" ? "" : "none";
+  if (tip) tip.style.display = v === "table" ? "" : "none";
+  if (hint) hint.style.display = v === "table" ? "" : "none";
+  listView.hidden = v !== "list";
+  if (v === "table") requestAnimationFrame(updateScrollUI);
+}
+
+segBtns.forEach(function (b) {
+  b.addEventListener("click", function () { setView(b.dataset.view); });
+});
+
+listView.addEventListener("click", function (ev) {
+  var row = ev.target.closest(".row");
+  if (row) openElement(+row.dataset.z);
+});
+
+boardWrap.addEventListener("scroll", function () {
+  requestAnimationFrame(updateScrollUI);
+}, { passive: true });
+legend.addEventListener("scroll", function () {
+  requestAnimationFrame(updateScrollUI);
+}, { passive: true });
+window.addEventListener("resize", function () {
+  requestAnimationFrame(updateScrollUI);
+});
 
 /* ============ 详情 ============ */
 var modal = document.getElementById("modal");
@@ -975,7 +1152,9 @@ themeBtn.addEventListener("click", function () {
 /* 启动 */
 buildBoard();
 buildLegend();
+buildList();
 applyFilter();
+setView("table");
 
 /* 支持 #26 这样的链接直接打开元素 */
 (function fromHash() {
