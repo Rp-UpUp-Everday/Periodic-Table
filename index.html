@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>元素周期表 · Periodic Table</title>
+<meta name="description" content="交互式化学元素周期表：118 种元素的周期、族、区、电子排布式、电子层轨道图，以及相对原子质量、外观、放射性等性质。">
+<meta name="theme-color" content="#f3f5fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#070910" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjNmI4YWZkIi8+PHN0b3Agb2Zmc2V0PSIuNTUiIHN0b3AtY29sb3I9IiM5YTZkZjIiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjVmOWEiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNiIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjMyIiB5PSI0MiIgZm9udC1mYW1pbHk9IkludGVyLFNlZ29lIFVJLE1pY3Jvc29mdCBZYUhlaSxzeXN0ZW0tdWksc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyNiIgZm9udC13ZWlnaHQ9IjgwMCIgZmlsbD0iI2ZmZmZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+UHQ8L3RleHQ+PC9zdmc+">
+<link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjNmI4YWZkIi8+PHN0b3Agb2Zmc2V0PSIuNTUiIHN0b3AtY29sb3I9IiM5YTZkZjIiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNlZjVmOWEiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNiIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjMyIiB5PSI0MiIgZm9udC1mYW1pbHk9IkludGVyLFNlZ29lIFVJLE1pY3Jvc29mdCBZYUhlaSxzeXN0ZW0tdWksc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyNiIgZm9udC13ZWlnaHQ9IjgwMCIgZmlsbD0iI2ZmZmZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+UHQ8L3RleHQ+PC9zdmc+">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Inter:wght@400;500;600;800&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
 <style>
 /* ============ 基础与主题 ============ */
@@ -330,6 +335,7 @@ body{
 .stat .k{font-size:10.5px;color:var(--muted);letter-spacing:.03em}
 .stat .v{margin-top:4px;font-size:14px;font-weight:600;line-height:1.35;word-break:break-word}
 .stat .v.mono{font-family:var(--mono);font-size:13px;letter-spacing:.01em}
+.stat .v sup,.card .sub sup{font-size:.62em;line-height:0;vertical-align:.52em;letter-spacing:0;font-weight:inherit}
 .stat .v small{font-size:10px;font-weight:500;color:var(--muted)}
 .stat.wide{grid-column:span 2}
 .stat.alert .v{color:#e0574f}
@@ -664,7 +670,7 @@ ELEMENTS.forEach(function (e) { BY_Z[e.z] = e; });
 var SUP = { "0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹" };
 function sup(n) { return String(n).split("").map(function (c) { return SUP[c] || c; }).join(""); }
 function cfgHTML(cfg) {
-  return cfg.replace(/([spdf])(\d+)/g, function (_, l, n) { return l + sup(n); });
+  return cfg.replace(/([spdf])(\d+)/g, function (_, l, n) { return l + "<sup>" + n + "</sup>"; });
 }
 function shellLine(shells) {
   var names = ["K","L","M","N","O","P","Q"];
@@ -709,8 +715,7 @@ function subshells(cfg) {
   return out.map(function (t) {
     return { n: +t[0], l: "spdf".indexOf(t[1]), c: +t.slice(2), tag: t[0] + t[1] };
   }).sort(function (a, b) {
-    var ea = a.n + a.l, eb = b.n + b.l;
-    return ea - eb || a.n - b.n;
+    return a.n - b.n || a.l - b.l;
   });
 }
 
@@ -878,7 +883,7 @@ function openElement(z) {
     return "<span>" + ["K","L","M","N","O","P","Q"][i] + " 层：" + n2 + "</span>";
   }).join("") + "</div></div>");
 
-  html.push('<div class="card"><h3>电子排布式与能级</h3><p class="sub">' + cfgHTML(e.cfg) + "　（按构造原理 n+l 由小到大填充）</p>");
+  html.push('<div class="card"><h3>电子排布式与轨道表示式</h3><p class="sub">' + cfgHTML(e.cfg) + "　（先按能层 n 由小到大书写，故 3d 在 4s 之前；实际填充按 n+l 由小到大，4s 先于 3d）</p>");
   html.push('<div class="obox-wrap">' + orbitalBoxes(e) + "</div>");
   html.push('<p class="note">每个方框代表一条轨道，↑↓ 为自旋相反的一对电子；同一能级先以单电子平行占据各轨道（洪特规则），再成对填充。</p>');
   html.push("</div>");
